@@ -1,6 +1,6 @@
 ## ControllerResult
 
-When calling controller ControllerResult or ControllerResult<T> is returned. This object contains following properties:
+When calling controller `ControllerResult` or `ControllerResult<T>` is returned. This object contains following properties:
 ```csharp
 var response = testController.ReturnGivenNumber(10);
 response.HttpResponseMessage
