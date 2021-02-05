@@ -6,7 +6,7 @@ Add filter and middleware to your startup file:
 public void ConfigureServices(IServiceCollection services)
 {
    //...
-   services.AddControllers(options => options.Filters.UseRidgeControllerFilter())
+   services.AddRidge();
    //...
 }
 
@@ -16,8 +16,8 @@ public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
    {
       app.UseDeveloperExceptionPage();
    }
-   // add this line after UseDeveloperExceptionPage
-   app.UseRidgeMiddleware();
+   // add this line after any middleware which handles exceptions
+   app.UseRidgeImprovedExceptions();
    
    //..
 }
