@@ -4,4 +4,4 @@ After the method is intercepted Ridge obtains basic infromation like http body, 
 
 `ControllerResult` is very similar to `ActionResult`. `IActionResult` is saved and then returned to asp.net core using `IConvertToActionResult` interface.
 
-Last interesting part in this package is `ExceptionSavingMiddleware`. This middleware saves all exceptions which are thrown by application. Exceptions are saved to thread safe singleton dictionary. Key used in this dictionary is passed from interceptor in CallId header.
+Last interesting part in this package is `ExceptionSavingMiddleware`. This middleware saves all exceptions which are thrown by the application. Exceptions are saved to thread safe singleton dictionary. Key used in this dictionary is passed from interceptor in CallId header. After each call interceptor checks if the dictionary contains exception for given CallId. If exception is present it is rethrown using `ExceptionDispatchInfo.Capture(exception).Throw();` which uses the original exception stack.
