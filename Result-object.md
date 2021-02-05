@@ -2,19 +2,18 @@
 
 When calling controller `ControllerResult` or `ControllerResult<T>` is returned. This object contains following properties:
 ```csharp
-HttpResponseMessage
-ResultAsString
-StatusCode
-IsSuccessStatusCode
-IsRedirectStatusCode
-IsClientErrorStatusCode
-IsServerErrorStatusCode
+public HttpResponseMessage HttpResponseMessage { get; }
+public string ResultAsString { get; }
+public HttpStatusCode StatusCode { get; }
+public bool IsSuccessStatusCode //..
+public bool IsRedirectStatusCode //..
+public bool IsClientErrorStatusCode //..
+public bool IsServerErrorStatusCode //..
 ```
-ControllerResult<T> contains one more property.
+ControllerResult<TResult> contains one more property.
 ```csharp
-// Deserializes result to type T. 
+// Deserializes result to type TResult. 
 // If response.IsSuccessStatusCode is false throws an exception. 
 // If deserialization fails throws an exception.
-Result
-
+public TResult Result => GetResultOrThrow();
 ```
