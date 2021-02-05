@@ -9,6 +9,7 @@ public virtual ControllerResult NotSupported([FromQuery] IEnumerable<ComplexArgu
 }
 ```
 * Json is only supported format. (With one exception - if you use FromForm the format is automaticly switched to application/x-www-url-formencoded)
+* Dynamic routing
 * Complex types with [FromXXX] attributes are not supported:
 
 Example:
