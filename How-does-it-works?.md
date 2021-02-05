@@ -1,1 +1,3 @@
-Magic
+Ridge uses [castle interceptor](https://github.com/castleproject/Windsor/blob/master/docs/interceptors.md) to override implmentation using custom logic. To achieve this interception ridge needs to create instance of controller. Creating this instance is achieved using [FormatterServices.GetUninitializedObject](https://docs.microsoft.com/cs-cz/dotnet/api/system.runtime.serialization.formatterservices.getuninitializedobject?view=net-5.0) which creates instance without calling constructor.
+
+After the method is intercepted controller caller takes 
