@@ -1,9 +1,0 @@
-Ridge uses [castle interceptor](https://github.com/castleproject/Windsor/blob/master/docs/interceptors.md) to override implementation using custom logic. [Async interceptor](https://github.com/JSkimming/Castle.Core.AsyncInterceptor) package is used to intercept async calls. Interception requires instance of controller. Creating this instance is achieved using [FormatterServices.GetUninitializedObject](https://docs.microsoft.com/cs-cz/dotnet/api/system.runtime.serialization.formatterservices.getuninitializedobject?view=net-5.0) which creates instance without calling constructor.
-
-After the method is intercepted Ridge obtains basic infromation like http body, query parameters and headers from controller method. Those infomation are then passed to `PreCallMiddleware` which can edit this data. Additional information like area are obtained from [ControllerActionDescriptor](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.controllers.controlleractiondescriptor?view=aspnetcore-5.0). 
-
-Those information are passed to [LinkGenerator](https://docs.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.routing.linkgenerator?view=aspnetcore-5.0) which creates request url. After this step full request is built and passed to CallMiddlewares. Last CallMiddleware calls the application.
-
-`ControllerResult` is very similar to `ActionResult`. `IActionResult` is saved and then returned to asp.net core using `IConvertToActionResult` interface.
-
-Last interesting part in this package is `ExceptionSavingMiddleware`. This middleware saves all exceptions which are thrown by the application. Exceptions are saved to thread safe singleton dictionary. Key used in this dictionary is passed from interceptor in CallId header. After each call interceptor checks if the dictionary contains exception for given CallId. If exception is present it is rethrown using `ExceptionDispatchInfo.Capture(exception).Throw();` which uses the original exception stack.
