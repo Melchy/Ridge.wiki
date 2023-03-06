@@ -1,70 +1,111 @@
-﻿## Custom parameters
+﻿# Additional parameters
 
-Every generated caller method contains optional parameter called `CustomParameters`. Custom parameters can be
-used to pass additional parameters to `HttpRequestFactoryMiddleware`.
+Every generated caller method contains optional parameter called `AdditionalParameters`. `AdditionalParameters`
+can be used in [`HttpRequestFactoryMiddleware`](TODO) to alter request generation.
 
-For example if you need to add header to your request you can use the following:
+Additional parameters are most useful when you need to pass some information to
+a single request. If you need to alter multiple requests, it is usually better to customize
+the [client generation](TODO see here).
+
+## Use of AdditionalParameters
+
+Let's say we have the following endpoint:
+
+```csharp
+[HttpGet("ReadAgeFromHttpContext")]
+public async Task<string> ReadAgeFromHttpContext()
+{
+    return HttpContext.Request.Query["age"];
+}
+```
+
+Ridge doesn't generate any parameter for `age` because action doesn't define any arguments (see more about client
+generation [here](TODO). Because of this we need to use `AdditionalParameters`.
+Folowing test shows how to use`AdditionalParameters`:
 
 ```csharp
 [Test]
-public async Task CustomParameter()
+public async Task AdditionalParameter()
 {
-    using var webApplicationFactory = new WebApplicationFactory<Program>()
-       .AddHttpRequestFactoryMiddleware(new AddHeaderFromCustomParameters());
+    using var webApplicationFactory = new WebApplicationFactory<Program>().WithRidge(x =>
+    {
+        x.HttpRequestFactoryMiddlewares.Add(new SetAgeFromAdditionalParameter());
+    });
+    var ridgeHttpClient = webApplicationFactory.CreateClient();
+    var examplesControllerClient = new ExamplesControllerClient(ridgeHttpClient, webApplicationFactory.Services);
     
-    var ridgeHttpClient = webApplicationFactory.CreateRidgeClient();
-    var examplesControllerCaller = new ExamplesControllerCaller(ridgeHttpClient);
+    var response = await examplesControllerClient.ReadAgeFromHttpContext(additionalParameters: new AdditionalParameter("age", 10));
 
-    // action returns all passed headers
-    var response = await examplesControllerCaller.CallReturnAllHeaders(customParameters: new CustomParameter("exampleHeader", "exampleHeaderValue"));
-
-    Assert.AreEqual("exampleHeaderValue", response.Result.First(x => x.key == "exampleHeader").value);
+    Assert.AreEqual(10, response.Result);
 }
+```
 
-public class AddHeaderFromCustomParameters : HttpRequestFactoryMiddleware
+To make this test work we also need to add [`HttpRequestFactoryMiddleware`](TODO) which will use `AdditionalParameters`:
+
+```csharp
+public class SetAgeFromAdditionalParameter : HttpRequestFactoryMiddleware
 {
     public override Task<HttpRequestMessage> CreateHttpRequest(
         IRequestFactoryContext requestFactoryContext)
     {
-        var customParameters = requestFactoryContext.ParameterProvider.GetCustomParameters();
+        var ageParameter = requestFactoryContext.ParameterProvider
+           .GetAdditionalParameters()
+           .GetParameterByNameOrThrow("age")
+           .GetValueOrThrow<int>();
 
-        foreach (var customParameter in customParameters)
-        {
-            requestFactoryContext.Headers.Add(customParameter.Name, customParameter.Value?.ToString());
-        }
+        
+        requestFactoryContext.UrlGenerationParameters["age"] = ageParameter.ToString();
         
         return base.CreateHttpRequest(requestFactoryContext);
     }
 }
 ```
 
-### ValueTuple as custom parameter
+## Predefined AdditionalParameters
 
-Ridge offer implicit cast from `ValueTuple` to `CustomParamter` therefore you can write:
+Ridge offers predefined custom parameters which are automatically mapped to headers,
+query parameters, route parameters and body.
+
+Previous example can be rewritten in the following way:
 
 ```csharp
-var response = await examplesControllerCaller.CallReturnAllHeaders(customParameters: ("exampleHeader", "exampleHeaderValue"));
+[Test]
+public async Task PredefinedAdditionalParameters()
+{
+    // Notice that you don't need to add any middleware
+    using var webApplicationFactory = new WebApplicationFactory<Program>().WithRidge();
+    var ridgeHttpClient = webApplicationFactory.CreateClient();
+    var examplesControllerClient = new ExamplesControllerClient(ridgeHttpClient, webApplicationFactory.Services);
+    
+    var response = await examplesControllerClient.ReadAgeFromHttpContext(additionalParameters: new QueryOrRouteParameter("age", 10));
+
+    Assert.AreEqual(10, response.Result);
+}
+```
+
+Ridge offers following predefined additional parameters:
+
+| Parameter type          | Description                               |
+|-------------------------|-------------------------------------------|
+| `HttpHeader`            | Sets header based on the key provided.    |
+| `QueryOrRouteParameter` | Sets query or route parameter to request. |
+| `BodyParameter`         | Sets request body.                        |
+
+Those parameters will be mapped automatically without any custom `HttpRequestFactoryMiddleware`.
+
+## ValueTuple as custom parameter
+
+Ridge offers implicit cast from `ValueTuple` to `CustomParamter` therefore you can write:
+
+```csharp
+var response = await examplesControllerClient.ReadAgeFromHttpContext(additionalParameters: ("age", 10));
 ```
 
 instead of
 
 ```csharp
-var response = await examplesControllerCaller.CallReturnAllHeaders(customParameters: new CustomParameter("exampleHeader", "exampleHeaderValue"));
+var response = examplesControllerClient.ReadAgeFromHttpContext(additionalParameters: new AdditionalParameter("age", 10));
 ```
 
 ### Special custom parameters
 
-Ridge offers special custom parameters which are automatically mapped to headers, query parameters, route parameters and
-body.
-
-Example:
-
-```csharp
-var response = await examplesControllerCaller.CallExample(customParameters: 
-new HttpHeader("exampleHeader", "exampleHeaderValue"),
-new QueryOrRouteParameter("exampleQueryOrRouteParameter", "exampleQueryOrRouteParameter"),
-new BodyParameter("exampleBodyValue"),
-);
-```
-
-Those parameters will be mapped automatically without any custom `HttpRequestFactoryMiddleware`.
