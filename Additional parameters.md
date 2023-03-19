@@ -1,6 +1,6 @@
 ﻿# Additional parameters
 
-Every generated caller method contains optional parameter called `AdditionalParameters`. `AdditionalParameters`
+Every caller method contains optional parameter called `AdditionalParameters`. `AdditionalParameters`
 can be used in [`HttpRequestFactoryMiddleware`](TODO) to alter request generation.
 
 Additional parameters are most useful when you need to pass some information to
@@ -11,7 +11,7 @@ the [client generation](TODO see here).
 
 Let's say we have the following endpoint:
 
-```csharp
+```csharpa
 [HttpGet("ReadAgeFromHttpContext")]
 public async Task<string> ReadAgeFromHttpContext()
 {
@@ -21,7 +21,7 @@ public async Task<string> ReadAgeFromHttpContext()
 
 Ridge doesn't generate any parameter for `age` because action doesn't define any arguments (see more about client
 generation [here](TODO). Because of this we need to use `AdditionalParameters`.
-Folowing test shows how to use`AdditionalParameters`:
+Following test shows how to use`AdditionalParameters`:
 
 ```csharp
 [Test]
@@ -64,7 +64,7 @@ public class SetAgeFromAdditionalParameter : HttpRequestFactoryMiddleware
 ## Predefined AdditionalParameters
 
 Ridge offers predefined custom parameters which are automatically mapped to headers,
-query parameters, route parameters and body.
+query parameters, route parameters or body.
 
 Previous example can be rewritten in the following way:
 
@@ -83,7 +83,7 @@ public async Task PredefinedAdditionalParameters()
 }
 ```
 
-Ridge offers following predefined additional parameters:
+Ridge offers following predefined parameters:
 
 | Parameter type          | Description                               |
 |-------------------------|-------------------------------------------|
@@ -106,6 +106,3 @@ instead of
 ```csharp
 var response = examplesControllerClient.ReadAgeFromHttpContext(additionalParameters: new AdditionalParameter("age", 10));
 ```
-
-### Special custom parameters
-

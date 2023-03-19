@@ -1,8 +1,10 @@
-﻿# Request generation
+﻿# Request creation
 
-Ridge generates `HttpRequest` using pipeline composed of `HttpRequestFactoryMiddleware`.
+Ridge creates `HttpRequest` using pipeline composed of `HttpRequestFactoryMiddleware`.
 You can add custom `HttpRequestFactoryMiddleware` to alter the request creation process.
+
 As an example we can add middleware which adds header to the request:
+
 
 ```csharp
 public class AddEnglishLanguageHeader : HttpRequestFactoryMiddleware
@@ -39,11 +41,11 @@ public async Task HttpRequestFactoryExample()
 
 Ridge adds to the pipeline initial and final middlewares. Initial middleware gathers
 information about the request and final middleware generates the http request.
-Custom middlewares are added between these middlewares.
+Custom middlewares are added between them.
 
 ### Initial middleware
 
-Initial middlewares gather information about the request and set the properties of `RequestFactoryContext`.
+Initial middlewares gathers information about the request and set the properties of `RequestFactoryContext`.
 Parameters are mapped by the following heuristic:
 
 * Parameters with attribute `[FromRoute]` are added to `UrlGenerationParameters` dictionary.
@@ -59,7 +61,7 @@ further information about the request (e.g. area).
 ### Final middleware
 
 Final middleware generates the http request using information from `RequestFactoryContext`.
-`UrlGenerationParameters` are passed to asp.net method `_linkGenerator.GetPathByRouteValues("", routeParams);`.
+`UrlGenerationParameters` are passed to ASP.NET method `_linkGenerator.GetPathByRouteValues("", routeParams);`.
 More information about
 this [method](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.routing.linkgenerator).
 

@@ -51,5 +51,5 @@ app.UseStaticFiles();
 app.Run();
 ```
 
-Previous test will now fail with the error "System.InvalidOperationException: Something went wrong unexpectedly."
+Previous test now fails with the error "System.InvalidOperationException: Something went wrong unexpectedly."
 and with correct call stack.
