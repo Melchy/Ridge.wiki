@@ -1,6 +1,5 @@
 ﻿# Additional parameters
 
-Every caller method contains optional parameter called `AdditionalParameters`. `AdditionalParameters`
 can be used in [`HttpRequestFactoryMiddleware`](TODO) to alter request generation.
 
 Additional parameters are most useful when you need to pass some information to
