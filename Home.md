@@ -1,3 +1,3 @@
 # Ridge wiki
 
-See readme or sidebar for more information.
+Welcome to the Ridge wiki. See sidebar for available pages.

@@ -33,8 +33,8 @@ public async Task ThrowExceptionTest()
 This test will fail with the error 'Expected: True But was: False' and no more information is provided.
 This is less than ideal because we don't know what went wrong.
 
-To improve the debugging experience we can add ASP.NET middleware which saves the
-exception and then rethrows it in test code. To add this middleware use the following example:
+To improve the debugging experience Ridge offers special middleware which can be added to your ASP.NET pipeline.
+This middleware saves the exception and then rethrows it in test code. To add this middleware use the following example:
 
 ```csharp
 // Program.cs
@@ -51,5 +51,5 @@ app.UseStaticFiles();
 app.Run();
 ```
 
-Previous test now fails with the error "System.InvalidOperationException: Something went wrong unexpectedly."
+Previous test now fails with the error `"System.InvalidOperationException: Something went wrong unexpectedly."`
 and with correct call stack.

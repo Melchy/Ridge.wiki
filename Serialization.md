@@ -11,4 +11,4 @@ webApplicationFactory.WithRidge(x =>
 ```
 
 Request response serializer is used as the name suggests to serialize requests and deserialize responses when
-`Result` property is accessed on `RidgeResponse<T>`.
+`Result` property is accessed in `RidgeResponse<T>` class.

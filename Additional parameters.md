@@ -1,10 +1,7 @@
 ﻿# Additional parameters
 
-can be used in [`HttpRequestFactoryMiddleware`](TODO) to alter request generation.
-
-Additional parameters are most useful when you need to pass some information to
-a single request. If you need to alter multiple requests, it is usually better to customize
-the [client generation](TODO see here).
+Additional parameters can be used to pass additional
+information to [`HttpRequestFactoryMiddleware`](TODO).
 
 ## Use of AdditionalParameters
 
@@ -18,9 +15,10 @@ public async Task<string> ReadAgeFromHttpContext()
 }
 ```
 
-Ridge doesn't generate any parameter for `age` because action doesn't define any arguments (see more about client
-generation [here](TODO). Because of this we need to use `AdditionalParameters`.
-Following test shows how to use`AdditionalParameters`:
+No parameter is generated in client for `age` because action doesn't define any parameters (see more about client
+generation [here](TODO)). We can use optional parameter named `additionalParameters` which is added to all client
+methods.
+Following example shows test which uses `additionalParameters`:
 
 ```csharp
 [Test]
@@ -39,7 +37,7 @@ public async Task AdditionalParameter()
 }
 ```
 
-To make this test work we also need to add [`HttpRequestFactoryMiddleware`](TODO) which will use `AdditionalParameters`:
+To make this test work we also need to add [`HttpRequestFactoryMiddleware`](TODO) which will use additional parameter:
 
 ```csharp
 public class SetAgeFromAdditionalParameter : HttpRequestFactoryMiddleware
@@ -62,7 +60,7 @@ public class SetAgeFromAdditionalParameter : HttpRequestFactoryMiddleware
 
 ## Predefined AdditionalParameters
 
-Ridge offers predefined custom parameters which are automatically mapped to headers,
+Ridge offers predefined `AdditionalParameters` which are automatically mapped to headers,
 query parameters, route parameters or body.
 
 Previous example can be rewritten in the following way:
@@ -84,11 +82,10 @@ public async Task PredefinedAdditionalParameters()
 
 Ridge offers following predefined parameters:
 
-| Parameter type          | Description                               |
-|-------------------------|-------------------------------------------|
-| `HttpHeader`            | Sets header based on the key provided.    |
-| `QueryOrRouteParameter` | Sets query or route parameter to request. |
-| `BodyParameter`         | Sets request body.                        |
+* `HttpHeader` - Sets header based on the key provided.
+* `QueryOrRouteParameter` - Set route or query parameter.
+  If key matches any route parameter it is added to route, otherwise it is added to query.
+* `BodyParameter` - Sets request body.
 
 Those parameters will be mapped automatically without any custom `HttpRequestFactoryMiddleware`.
 
