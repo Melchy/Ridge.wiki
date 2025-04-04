@@ -24,7 +24,7 @@ To turn on this setting, add this to your .csproj file:
 </PropertyGroup>
 ```
 
-## Endpoints
+### Endpoints
 
 Turning on this setting also adds some special behavior. If you have a controller with only one action, and that action's name is one of the following: "Execute", "ExecuteAsync", "HandleAsync", "Handle", "Invoke", or "InvokeAsync", then the generated method gets its name from the controller name, and the action name is ignored.
 
